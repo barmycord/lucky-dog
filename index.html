@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Dog</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background: radial-gradient(circle at center, #1a6099 0%, #0f4c81 60%, #0a3357 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+}
+.container {
+    display: flex;
+    align-items: center;
+    gap: 120px;
+}
+.selector {
+    position: relative;
+    width: 420px;
+    height: 420px;
+}
+.core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #e6e6e6 0%, #b3b3b3 100%);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+}
+.core-text {
+    font-size: 48px;
+    font-weight: bold;
+    color: #000;
+}
+.arm {
+    position: absolute;
+    background: linear-gradient(90deg, #e6e6e6, #ffffff);
+    border-radius: 10px;
+    z-index: 1;
+}
+.ball {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle at 30% 30%, #ffffff 0%, #cccccc 70%, #999999 100%);
+    border-radius: 50%;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    font-weight: bold;
+}
+.arm-1 { top: 50%; left: 50%; width: 170px; height: 18px; transform-origin: left center; transform: rotate(0deg); }
+.ball-1  { top: calc(50% - 40px); left: calc(50% + 170px - 40px); }
+.arm-2 { top: 50%; left: 50%; width: 170px; height: 18px; transform-origin: left center; transform: rotate(72deg); }
+.ball-2  { top: calc(50% - 40px + 170px * sin(72deg)); left: calc(50% + 170px * cos(72deg) - 40px); }
+.arm-3 { top: 50%; left: 50%; width: 170px; height: 18px; transform-origin: left center; transform: rotate(144deg); }
+.ball-3  { top: calc(50% - 40px + 170px * sin(144deg)); left: calc(50% + 170px * cos(144deg) - 40px); }
+.arm-4 { top: 50%; left: 50%; width: 170px; height: 18px; transform-origin: left center; transform: rotate(216deg); }
+.ball-4  { top: calc(50% - 40px + 170px * sin(216deg)); left: calc(50% + 170px * cos(216deg) - 40px); }
+.arm-5 { top: 50%; left: 50%; width: 170px; height: 18px; transform-origin: left center; transform: rotate(288deg); }
+.ball-5  { top: calc(50% - 40px + 170px * sin(288deg)); left: calc(50% + 170px * cos(288deg) - 40px); }
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 60px;
+}
+.btn {
+    width: 180px;
+    height: 100px;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform 0.1s;
+    /* 清除原有样式 */
+    background: none;
+    font-size: 0;
+    padding: 0;
+}
+.btn:active { transform: translateY(4px); }
+/* 自定义图片按钮 */
+.btn-green {
+    background: url("start.jpeg") no-repeat center;
+    background-size: 100% 100%;
+}
+.btn-orange {
+    background: url("stop.jpeg") no-repeat center;
+    background-size: 101% 100%;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="selector">
+        <div class="core">
+            <span class="core-text">??</span>
+        </div>
+        <div class="arm arm-1"></div>
+        <div class="arm arm-2"></div>
+        <div class="arm arm-3"></div>
+        <div class="arm arm-4"></div>
+        <div class="arm arm-5"></div>
+
+        <div class="ball ball-1"></div>
+        <div class="ball ball-2"></div>
+        <div class="ball ball-3"></div>
+        <div class="ball ball-4"></div>
+        <div class="ball ball-5"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="btn btn-green" id="startBtn"></button>
+        <button class="btn btn-orange" id="stopBtn"></button>
+    </div>
+</div>
+
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+
+
+<script>
+const coreText = document.querySelector('.core-text');
+const balls = document.querySelectorAll('.ball');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const bgMusic = document.getElementById('bgMusic');
+
+let timer = null;
+const min = 0;
+const max = 65;
+
+function getRand(){
+    return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+startBtn.onclick = function(){
+    if(timer) return;
+    bgMusic.play().catch(err => console.log("音乐播放失败：", err));
+    coreText.textContent = "??";
+    timer = setInterval(()=>{
+        balls.forEach(ball=>ball.textContent=getRand());
+    },80);
+};
+
+stopBtn.onclick = function(){
+    if(timer){ 
+        clearInterval(timer); 
+        timer=null; 
+    }
+    bgMusic.pause();
+    balls.forEach(ball=>ball.textContent='');
+    coreText.textContent = getRand();
+};
+</script>
+</body>
+</html>
